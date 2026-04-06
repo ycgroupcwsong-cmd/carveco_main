@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>제품 가이드 통합 페이지</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700&display=swap');
+
+        :root {
+            --gold: #B49764;
+            --tab-bg: #EAEAEA;
+            --active-tab-bg: #F8F5F1;
+            --border: #C8C8C8;
+            --text-main: #333;
+            --text-sub: #666;
+            --bg-body: #f5f5f5;
+            --bg-card: #ffffff; /* 카드 배경색 (흰색) */
+        }
+
+        body {
+            font-family: 'Pretendard', sans-serif;
+            background-color: var(--bg-body);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* 공통 타이틀 디자인 */
+        .title-wrapper {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            max-width: 900px;
+            margin: 60px 0 40px 0;
+        }
+        .title-wrapper::before,
+        .title-wrapper::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(to right, transparent, var(--gold), var(--gold));
+        }
+        .title-wrapper::after {
+            background: linear-gradient(to left, transparent, var(--gold), var(--gold));
+        }
+        .title-text {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-main);
+            padding: 0 20px;
+            white-space: nowrap;
+            text-transform: uppercase;
+        }
+
+        /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+           1. 소재 시뮬레이션 섹션 (투명 배경 적용)
+        ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+        .material-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            width: 100%;
+            max-width: 900px;
+            margin-bottom: 40px;
+        }
+        .material-card {
+            text-align: center;
+            padding: 10px;
+            background-color: var(--bg-card); /* 흰색 배경 카드 */
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04); /* 은은한 그림자 */
+        }
+        
+        /* ──────────────────────────────────────────
+           ★ 핵심 수정 부분: <img> 태그 사용
+        ────────────────────────────────────────── */
+        .material-img-wrapper {
+            width: 100%;
+            aspect-ratio: 1 / 0.8;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden; /* 이미지 영역 밖으로 나가는 것 방지 */
+        }
+        
+        .material-transparent-img {
+            max-width: 100%; /* 너비를 래퍼에 맞춤 */
+            height: auto; /* 비율 유지 */
+            object-fit: contain; /* 영역 내에 꽉 차게 표시 */
+            
+            /* 투명 배경을 강조하기 위한 추가 스타일 (선택사항) */
+            /* border: 2px solid var(--gold); 금색 포인트 테두리 */
+            /* filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)); 은은한 그림자 효과 */
+        }
+        /* ────────────────────────────────────────── */
+
+        .material-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-sub);
+            letter-spacing: 0.5px;
+        }
+
+        /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+           2. 파일 형식 섹션 스타일 (기존과 동일)
+        ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+        .tab-container {
+            width: 100%;
+            max-width: 900px;
+            border: 1px solid var(--border);
+            background: #fff;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 40px;
+        }
+        .tab-header {
+            display: flex;
+            background: var(--tab-bg);
+            border-bottom: 1px solid var(--border);
+        }
+        .tab-item {
+            flex: 1;
+            padding: 15px 0;
+            text-align: center;
+            font-size: 15px;
+            font-weight: 600;
+            color: #555;
+            cursor: pointer;
+            text-decoration: none;
+            border-right: 1px solid #AAA;
+        }
+        .tab-item:last-child { border-right: none; }
+        .tab-item.active {
+            background: var(--active-tab-bg);
+            color: var(--text-main);
+            border-top: 4px solid var(--gold);
+            margin-top: -4px;
+            position: relative;
+        }
+        .tab-content-wrapper { padding: 40px 50px; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .file-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr; gap: 12px; }
+        .file-list li { position: relative; padding-left: 20px; font-size: 15px; display: flex; align-items: center; }
+        .file-list li::before { content: "•"; position: absolute; left: 0; color: var(--text-main); font-size: 18px; }
+        .file-list li span { flex: none; }
+        .file-list li strong { display: none; }
+
+        /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+           3. 가공 전략 섹션 스타일 (기존과 동일)
+        ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+        .strategy-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            width: 100%;
+            max-width: 900px;
+            margin-bottom: 100px;
+        }
+        .strategy-card {
+            background: #fff;
+            padding: 40px 25px;
+            text-align: center;
+            border-radius: 4px;
+        }
+        .icon-box {
+            width: 50px; height: 50px; border-radius: 50%;
+            margin: 0 auto 20px auto;
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; font-size: 20px; background-color: #333;
+        }
+        .card-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; }
+        .card-desc { font-size: 13px; color: var(--text-sub); line-height: 1.6; word-break: keep-all; }
+
+        /* 반응형 */
+        @media (max-width: 850px) {
+            .material-grid { grid-template-columns: repeat(2, 1fr); }
+            .strategy-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 600px) {
+            .strategy-grid { grid-template-columns: 1fr; }
+            .tab-header { flex-direction: column; }
+            .tab-item { border-right: none; border-bottom: 1px solid var(--border); }
+            .title-text { font-size: 18px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="title-wrapper">
+        <h2 class="title-text">다양한 소재 시뮬레이션 지원</h2>
+    </div>
+
+    <div class="material-grid">
+        <div class="material-card">
+            <div class="material-img-wrapper">
+                <img src="https://i.imgur.com/mXDja7p.jpeg" alt="너도밤나무" class="material-transparent-img">
+            </div>
+            <div class="material-name">너도밤나무 (BEECH)</div>
+        </div>
+        <div class="material-card">
+            <div class="material-img-wrapper">
+                <img src="https://i.imgur.com/m9nBo1U.jpeg" alt="레드 마블" class="material-transparent-img">
+            </div>
+            <div class="material-name">레드 마블 (RED MARBLE)</div>
+        </div>
+        <div class="material-card">
+            <div class="material-img-wrapper">
+                <img src="https://i.imgur.com/OVBCFoz.jpeg" alt="소나무" class="material-transparent-img">
+            </div>
+            <div class="material-name">소나무 (PINE)</div>
+        </div>
+        <div class="material-card">
+            <div class="material-img-wrapper">
+                <img src="https://i.imgur.com/rDUvAwM.jpeg" alt="라이트 오크" class="material-transparent-img">
+            </div>
+            <div class="material-name">라이트 오크 (LIGHT OAK)</div>
+        </div>
+        <div class="material-card">
+            <div class="material-img-wrapper">
+                <img src="https://i.imgur.com/lDuxGbs.jpeg" alt="밤나무" class="material-transparent-img">
+            </div>
+            <div class="material-name">밤나무 (CHESTNUT)</div>
+        </div>
+        <div class="material-card">
+            <div class="material-img-wrapper">
+                <img src="https://i.imgur.com/tRVWXoU.jpeg" alt="황동" class="material-transparent-img">
+            </div>
+            <div class="material-name">황동 (BRASS)</div>
+        </div>
+        <div class="material-card">
+            <div class="material-img-wrapper">
+                <img src="https://i.imgur.com/2XeKY5a.jpeg" alt="금" class="material-transparent-img">
+            </div>
+            <div class="material-name">금 (GOLD)</div>
+        </div>
+        <div class="material-card">
+            <div class="material-img-wrapper">
+                <img src="https://i.imgur.com/7lA8tKS.png" alt="코리안" class="material-transparent-img">
+            </div>
+            <div class="material-name">코리안 (CORIAN)</div>
+        </div>
+    </div>
+
+    <div style="width: 100%; max-width: 900px; height: 1px; background: #EEE; margin: 40px 0;"></div>
+
+    <div class="title-wrapper">
+        <h2 class="title-text">지원되는 파일 형식</h2>
+    </div>
+
+    <div class="tab-container">
+        <div class="tab-header">
+            <a class="tab-item active" data-tab="vector">벡터 이미지</a>
+            <a class="tab-item" data-tab="bitmap">비트맵 이미지</a>
+            <a class="tab-item" data-tab="model">구호 및 모델</a>
+            <a class="tab-item" data-tab="mesh">표면 및 메쉬</a>
+        </div>
+        <div class="tab-content-wrapper">
+            <div id="vector" class="tab-content active">
+                <ul class="file-list">
+                    <li><span>AI 파일</span></li><li><span>DGK 파일</span></li><li><span>DXF (AutoCAD) 파일</span></li>
+                    <li><span>DXF (AC1009) 파일</span></li><li><span>EPS 파일</span></li><li><span>덕트 사진 (*.pic)</span></li>
+                    <li><span>SVG 파일</span></li><li><span>PDF 파일</span></li><li><span>AutoCAD 파일 (*.dwg)</span></li>
+                </ul>
+            </div>
+            <div id="bitmap" class="tab-content">
+                <ul class="file-list">
+                    <li><span>비트맵 이미지 (*.bmp)</span></li><li><span>GIF 이미지</span></li><li><span>JPEG 이미지</span></li>
+                    <li><span>TIFF 이미지</span></li><li><span>PNG 이미지</span></li>
+                </ul>
+            </div>
+            <div id="model" class="tab-content">
+                <ul class="file-list">
+                    <li><span>카베코 릴리프 (*.rlf)</span></li><li><span>카베코 모델 (*.art)</span></li>
+                    <li><span>ArtCAM 릴리프</span></li><li><span>간편 릴리프 형식</span></li><li><span>Picza 파일</span></li>
+                </ul>
+            </div>
+            <div id="mesh" class="tab-content">
+                <ul class="file-list">
+                    <li><span>3D 스튜디오 (*.3ds)</span></li><li><span>카베코 조립 (*.3da)</span></li>
+                    <li><span>오토데스크 DXF/DWG</span></li><li><span>STL (ASCII/바이너리)</span></li>
+                    <li><span>STEP/IGES 파일</span></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="title-wrapper">
+        <h2 class="title-text">주요 가공 전략</h2>
+    </div>
+
+    <div class="strategy-grid">
+        <div class="strategy-card">
+            <div class="icon-box">T</div>
+            <h3 class="card-title">프로파일링</h3>
+            <p class="card-desc">디자인을 신속하게 절단합니다. 브릿지 추가 및 가공 깊이를 정밀 제어합니다.</p>
+        </div>
+        <div class="strategy-card">
+            <div class="icon-box">≡</div>
+            <h3 class="card-title">영역 황삭</h3>
+            <p class="card-desc">대량의 소재를 빠르게 제거하고 포켓 공간을 생성합니다.</p>
+        </div>
+        <div class="strategy-card">
+            <div class="icon-box">▼</div>
+            <h3 class="card-title">V-비트 카빙</h3>
+            <p class="card-desc">고품질 V-카빙을 위한 효율적인 툴패스를 생성합니다.</p>
+        </div>
+        <div class="strategy-card">
+            <div class="icon-box">📐</div>
+            <h3 class="card-title">베벨 카빙</h3>
+            <p class="card-desc">입체적으로 돌출된 형상을 만들어 시각적 효과를 높입니다.</p>
+        </div>
+        <div class="strategy-card">
+            <div class="icon-box">🏞️</div>
+            <h3 class="card-title">릴리프 가공</h3>
+            <p class="card-desc">3D 아트워크를 정교하게 가공하는 3D 가공 전략입니다.</p>
+        </div>
+        <div class="strategy-card">
+            <div class="icon-box">🧩</div>
+            <h3 class="card-title">인레이</h3>
+            <p class="card-desc">완벽하게 끼워 맞춤되는 정밀 파트를 제작합니다.</p>
+        </div>
+        <div class="strategy-card">
+            <div class="icon-box" style="background-color: #5c4d3c;">〰️</div>
+            <h3 class="card-title">플루팅</h3>
+            <p class="card-desc">점진적으로 깊게 깎아내는 램핑 이동을 제어하여 독특한 질감 효과를 줍니다.</p>
+        </div>
+        <div class="strategy-card">
+            <div class="icon-box" style="background-color: #3e4a3e;">🎯</div>
+            <h3 class="card-title">드릴링</h3>
+            <p class="card-desc">비트 막힘을 방지하는 펙(Peck) 드릴링 옵션을 포함한 드릴 툴패스를 지원합니다.</p>
+        </div>
+        <div class="strategy-card">
+            <div class="icon-box" style="background-color: #7d4444;">⚡</div>
+            <h3 class="card-title">레이저</h3>
+            <p class="card-desc">레이저 가공을 위한 전용 툴패스를 생성하며 슬라이스와 각도를 조절합니다.</p>
+        </div>
+    </div>
+
+    <script>
+        function sendHeight() {
+            if (window.parent) {
+                window.parent.postMessage({ type: 'iframeHeight', height: document.documentElement.scrollHeight }, '*');
+            }
+        }
+        document.querySelectorAll('.tab-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelectorAll('.tab-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                document.getElementById(this.getAttribute('data-tab')).classList.add('active');
+                setTimeout(sendHeight, 10);
+            });
+        });
+        window.onload = sendHeight;
+        window.onresize = sendHeight;
+    </script>
+</body>
+</html>
